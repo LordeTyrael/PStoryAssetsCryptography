@@ -11,7 +11,7 @@ import zstandard
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import ob_sim  # noqa: E402
+import obsim  # noqa: E402
 
 OB_SIG = 0x4B1E2C87
 DAT_SIG = 0x4B1E2CAA
