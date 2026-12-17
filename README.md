@@ -1,6 +1,6 @@
-# PStory — Asset & Cryptography Documentation
+# PStory: Asset & Cryptography Documentation
 
-PStory is a heavily customized PokeTibia (an OTClient-based Pokémon MMO). As of **15/12/2026** (build `2026082113`, sequence 79), the updater publishes **7,210 asset paths** — 7,209 unique objects, 873,144,677 B — plus 22 bootstrap files inside the installer package.
+PStory is a heavily customized PokeTibia (an OTClient-based Pokémon MMO). As of **15/12/2026** (build `2026082113`, sequence 79), the updater publishes **7,210 asset paths**; 7,209 unique objects, 873,144,677 B, plus 22 bootstrap files inside the installer package.
 
 ## 1. The Assets
 
@@ -27,7 +27,7 @@ The build is described by `installer/base.json` (`releaseId`, `sequence`, `conte
 
 ## 2. Encryption
 
-Every non-trivial asset is an `ENC3` container: 7,199 of the 7,210 manifest objects and all 22 files inside `data.zip` (**7,221** in total). There is no filename marker — the loader checks the first four bytes for the `ENC3` magic; the 11 plaintext objects (9 license texts and 2 empty `.otui` files) pass through untouched. The 71 sprite parts are `ENC3` outside and zstd-compressed `OTZ3` inside (§4).
+Every non-trivial asset is an `ENC3` container: 7,199 of the 7,210 manifest objects and all 22 files inside `data.zip` (**7,221** in total). There is no filename marker, the loader checks the first four bytes for the `ENC3` magic; the 11 plaintext objects (9 license texts and 2 empty `.otui` files) pass through untouched. The 71 sprite parts are `ENC3` outside and zstd-compressed `OTZ3` inside (§4).
 
 ## 3. What Cryptography Does PStory Use?
 
