@@ -147,4 +147,4 @@ effect 4484: frames 21 -> 18  (4,725 -> 4,050)
 effect 4491: frames 34 -> 33  (4,114 -> 3,993)
 ```
 
-`ob_sim.py` reproduces OB's loader and reports `OK 12,102,601 bytes consumed, 0 left over`, 69,518 thing types. OB needs `extended`, `transparency`, `improved animations` and `frame groups` enabled — the shipped `Tibia.otfi` turns them on; without it OB assumes 3-byte pixels. The normalised dat is for the editor only — never feed it back to the client.
+`obsim.py` reproduces OB's loader and reports `OK 12,102,601 bytes consumed, 0 left over`, 69,518 thing types. OB needs `extended`, `transparency`, `improved animations` and `frame groups` enabled — the shipped `Tibia.otfi` turns them on; without it OB assumes 3-byte pixels. The normalised dat is for the editor only — never feed it back to the client.
