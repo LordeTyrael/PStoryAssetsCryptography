@@ -1,5 +1,6 @@
 import concurrent.futures
 import hashlib
+import io
 import json
 import os
 import sys
@@ -7,7 +8,7 @@ import time
 import urllib.request
 import zipfile
 
-from enc3 import decrypt_blob
+import enc4
 
 CDN = "https://pstory-installer.b-cdn.net/"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -62,19 +63,19 @@ def safe_path(base, name):
     return os.path.join(base, *parts)
 
 
-def decrypt_bytes(raw):
-    if raw[:4] == b"ENC3":
-        return decrypt_blob(raw), "enc3"
+def decrypt_bytes(raw, keys):
+    if raw[:4] == b"ENC4":
+        return enc4.decrypt_blob(raw, keys), "enc4"
     return raw, "raw"
 
 
 def decrypt_one(job):
-    src, meta, dest = job
+    src, meta, dest, keys = job
     with open(src, "rb") as fh:
         blob = fh.read()
     if len(blob) != meta["size"]:
         raise ValueError("stored size %d != manifest %d" % (len(blob), meta["size"]))
-    data, kind = decrypt_bytes(blob)
+    data, kind = decrypt_bytes(blob, keys)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     tmp = dest + ".part"
     with open(tmp, "wb") as fh:
@@ -105,6 +106,8 @@ def main():
         data_zip = z.read("data.zip")
         if hashlib.sha256(data_zip).hexdigest() != base["bootstrapData"]["sha256"]:
             raise SystemExit("data.zip sha256 mismatch")
+    with zipfile.ZipFile(io.BytesIO(data_zip)) as dz:
+        keys = enc4.keys_from_local(dz.read("data/enc4/local.bin"))
     with open(os.path.join(cache, "manifest.json"), "wb") as fh:
         fh.write(manifest_raw)
     files = json.loads(manifest_raw)["files"]
@@ -126,8 +129,8 @@ def main():
 
     jobs = []
     for path, meta in sorted(files.items()):
-        jobs.append((os.path.join(objdir, meta["sha256"]), meta, safe_path(out, path)))
-    stats = {"enc3": 0, "raw": 0, "bytes": 0}
+        jobs.append((os.path.join(objdir, meta["sha256"]), meta, safe_path(out, path), keys))
+    stats = {"enc4": 0, "raw": 0, "bytes": 0}
     errors = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=min(32, (os.cpu_count() or 4) * 2)) as pool:
         futs = {pool.submit(decrypt_one, job): job[2] for job in jobs}
@@ -147,7 +150,7 @@ def main():
                     continue
                 dest = safe_path(os.path.join(out, "bootstrap_data"), info.filename)
                 try:
-                    data, kind = decrypt_bytes(dz.read(info))
+                    data, kind = decrypt_bytes(dz.read(info), keys)
                     os.makedirs(os.path.dirname(dest), exist_ok=True)
                     with open(dest, "wb") as fh:
                         fh.write(data)
@@ -159,8 +162,8 @@ def main():
 
     for path, err in errors:
         print("  FAIL %s: %s" % (path, err))
-    print("DONE: %d ENC3, %d raw, %d bytes, %d errors, %.1fs" % (
-        stats["enc3"], stats["raw"], stats["bytes"], len(errors), time.time() - started))
+    print("DONE: %d ENC4, %d raw, %d bytes, %d errors, %.1fs" % (
+        stats["enc4"], stats["raw"], stats["bytes"], len(errors), time.time() - started))
     print("decrypted tree: %s" % out)
     return 1 if errors else 0
 
