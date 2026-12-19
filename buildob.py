@@ -15,8 +15,8 @@ import obsim  # noqa: E402
 
 OB_SIG = 0x4B1E2C87
 DAT_SIG = 0x4B1E2CAA
-LAST = ob_sim.LAST
-SPRITE_CAP = ob_sim.DATA_SIZE
+LAST = obsim.LAST
+SPRITE_CAP = obsim.DATA_SIZE
 MIN_ID = {"item": 100, "outfit": 1, "effect": 1, "missile": 1}
 CUSTOM = {0x67: 0}                                      # PStory custom, payload-free
 
@@ -114,8 +114,8 @@ def read_record(d, p, cat, tid, fg):
         if f == LAST:
             p += 1
             break
-        if f in ob_sim.PAYLOAD:
-            size = ob_sim.PAYLOAD[f]
+        if f in obsim.PAYLOAD:
+            size = obsim.PAYLOAD[f]
         elif f in CUSTOM:
             size = CUSTOM[f]
         else:
@@ -259,10 +259,10 @@ def main():
             fh.write(otfi)
 
     try:
-        _, ntypes, size = ob_sim.load(dat, extended=True, improved=True, groups=True)
-    except ob_sim.OBError as exc:
-        raise SystemExit("ob_sim rejected output: %s" % exc)
-    print("ob_sim: OK %s bytes consumed, 0 left over, %d thing types" % (
+        _, ntypes, size = obsim.load(dat, extended=True, improved=True, groups=True)
+    except obsim.OBError as exc:
+        raise SystemExit("obsim rejected output: %s" % exc)
+    print("obsim: OK %s bytes consumed, 0 left over, %d thing types" % (
         f"{size:,}", ntypes))
     print("wrote %s (%.0fs)" % (out, time.time() - started))
     return 0
