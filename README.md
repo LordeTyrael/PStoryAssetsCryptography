@@ -1,12 +1,12 @@
 # PStory: Asset & Cryptography Documentation
 
-PStory is a heavily customized PokeTibia (an OTClient-based Pokémon MMO). As of **19/12/2026** (build `2026082116`, sequence 82), the updater publishes **7,310 asset paths**: 7,310 unique objects, 871,228,717 B, plus 22 bootstrap files inside the installer package.
+PStory is a heavily customized PokeTibia (an OTClient-based Pokémon MMO). As of **19/12/2026** (build `2026082117`, sequence 83), the updater publishes **7,314 asset paths**: 7,314 unique objects, 871,737,025 B, plus 22 bootstrap files inside the installer package.
 
 ## 1. The Assets
 
 | Extension | Count | Content |
 |-----------|------:|---------|
-| `.png` | 6,422 | Images (UI, icons, portraits, pokédex, moves) |
+| `.png` | 6,426 | Images (UI, icons, portraits, pokédex, moves) |
 | `.svg` | 342 | Vector UI icons |
 | `.otui` | 168 | UI stylesheets |
 | `.frag` | 73 | GLSL fragment shaders |
@@ -22,13 +22,13 @@ PStory is a heavily customized PokeTibia (an OTClient-based Pokémon MMO). As of
 | `.otmm` | 1 | Minimap |
 | `.dat` | 1 | Object definitions (`data/things/854/Tibia.dat`): 8.54 v1, 12,530,803 B |
 | `.otfi` | 1 | DatSpr feature declaration (`Tibia.otfi`) |
-| **Total** | **7,310** | |
+| **Total** | **7,314** | |
 
-The build is described by `installer/base.json` (`releaseId`, `sequence`, `contentRevision`, `manifestSha256`, package URL). The 56,377,303 B package `841cfaeb…cba4a.zip` holds `pstory_client.exe` (42,007,040 B), `data.zip` (1,102,775 B, 23 entries) and `updater-bootstrap/manifest.json` (2,255,958 B, sha256 `7e41a44a…c9f59`). The manifest lists 7,310 paths with sha256 and size; each object is fetched from `client-updates/objects/sha256/<aa>/<sha256>` and verified against its own hash.
+The build is described by `installer/base.json` (`releaseId`, `sequence`, `contentRevision`, `manifestSha256`, package URL). The 56,399,218 B package `b63023e6…f2adc.zip` holds `pstory_client.exe` (42,027,520 B), `data.zip` (1,102,967 B, 23 entries) and `updater-bootstrap/manifest.json` (2,257,201 B, sha256 `24210505…922bc`). The manifest lists 7,314 paths with sha256 and size; each object is fetched from `client-updates/objects/sha256/<aa>/<sha256>` and verified against its own hash.
 
 ## 2. Encryption
 
-Every non-trivial asset is an **`ENC4`** container: 7,300 of the 7,310 manifest objects and 22 of the 23 entries inside `data.zip`. The other manifest objects are the `K4L1` key store (`data/enc4/local.bin`) and the 9 plaintext license texts; inside `data.zip` the extra entry is `local.bin` itself. There is no filename marker: the loader checks the first four bytes for the `ENC4` magic. The 65 sprite parts are `ENC4` outside and zstd-compressed `OTZ3` inside (§4).
+Every non-trivial asset is an **`ENC4`** container: 7,304 of the 7,314 manifest objects and 22 of the 23 entries inside `data.zip`. The other manifest objects are the `K4L1` key store (`data/enc4/local.bin`) and the 9 plaintext license texts; inside `data.zip` the extra entry is `local.bin` itself. There is no filename marker: the loader checks the first four bytes for the `ENC4` magic. The 65 sprite parts are `ENC4` outside and zstd-compressed `OTZ3` inside (§4).
 
 ## 3. Cryptography
 
@@ -53,7 +53,7 @@ Key store `data/enc4/local.bin` (`K4L1`):
 ```
 +0x00  4   "K4L1"
 +0x04  1   version, 1
-+0x05  4   store id, u32 LE = 0x78C38F44
++0x05  4   store id, u32 LE = 0x78C38F45
 +0x09  12  IV
 +0x15  M   ciphertext, M = size - 37
 -end   16  GCM tag
@@ -62,11 +62,11 @@ Key store `data/enc4/local.bin` (`K4L1`):
 AAD is the 9-byte header. It is sealed with a hardcoded 32-byte key from `.rdata`:
 
 ```
-LOCAL_KEY = 90a3238160ced717674b1efb1e8057c0
-            c8fe6afd6f3a460ff7364cb2a7517111
+LOCAL_KEY = 05f714c971b7e96efef7e1e62a91101e
+            63c9a8b35cd04839d3029a170f2c1c65
 ```
 
-The plaintext is `M / 48` records of 48 bytes: **16-byte key id + 32-byte AES-256 key**. Build `2026082116` has 7,300 records, one per ENC4 object.
+The plaintext is `M / 48` records of 48 bytes: **16-byte key id + 32-byte AES-256 key**. Build `2026082117` has 7,304 records, one per ENC4 object.
 
 Decrypt: open `local.bin` to `{key id: key}`, then for each ENC4 blob run `AES-256-GCM(key, nonce=IV, AAD=blob[:25]).decrypt_and_verify(blob[37:-16], blob[-16:])` and zlib-inflate; the inflated length must equal the declared size.
 

@@ -3,10 +3,10 @@ import zlib
 from Crypto.Cipher import AES
 
 LOCAL_KEY = bytes.fromhex(
-    "90a3238160ced717674b1efb1e8057c0"
-    "c8fe6afd6f3a460ff7364cb2a7517111"
+    "05f714c971b7e96efef7e1e62a91101e"
+    "63c9a8b35cd04839d3029a170f2c1c65"
 )
-LOCAL_ID = 0x78C38F44
+LOCAL_ID = 0x78C38F45
 RECORD = 48
 
 
